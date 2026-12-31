@@ -1,0 +1,12 @@
+tanggal,kategori,keterangan,nominal,tipe
+2026-12-01,Operasional,Beli token listrik toko,150000,keluar
+2026-12-02,Bahan Baku,Belanja bahan harian,220000,keluar
+2026-12-03,Penjualan,Pendapatan harian,850000,masuk
+2026-12-04,Operasional,Paket internet & pulsa,100000,keluar
+2026-12-05,Bahan Baku,Belanja bahan harian,210000,keluar
+2026-12-06,Operasional,Biaya transportasi kirim,75000,keluar
+2026-12-07,Lainnya,Pengeluaran tidak tercatat jelas,3500000,keluar
+2026-12-08,Bahan Baku,Belanja bahan harian,230000,keluar
+2026-12-09,Penjualan,Pendapatan harian,920000,masuk
+2026-12-10,Operasional,Servis alat kasir,180000,keluar
+2026-12-11,Lainnya,Transfer ganda ke supplier,2800000,keluar
