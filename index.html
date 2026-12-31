@@ -1,34 +1,49 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FinGuard AI — UMKM Insight Hub</title>
+  <title>FinGuard AI — Global Financial Audit & Risk Intelligence</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --sidebar: #0b1120;
-      --card: #11192c;
-      --card-hover: #162038;
+      --bg: #050912;
+      --sidebar: #09101f;
+      --card: #0f172a;
+      --card-elev: #131e36;
       --border: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(59, 130, 246, 0.45);
       --text: #e2e8f0;
       --muted: #94a3b8;
       --emerald: #10b981;
       --cobalt: #3b82f6;
+      --indigo: #6366f1;
       --danger: #f43f5e;
       --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(59,130,246,0.08), transparent 45%), var(--bg);
       color: var(--text);
       display: flex;
       min-height: 100vh;
     }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .reveal { animation: fadeUp 0.45s ease both; }
+
+    /* Sidebar */
     .sidebar {
-      width: 220px;
+      width: 240px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
@@ -41,66 +56,128 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 10px 20px;
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.2px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
     }
     .brand-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--cobalt), var(--emerald));
       display: grid;
       place-items: center;
-      font-size: 0.9rem;
       font-weight: 800;
+      font-size: 0.92rem;
       color: #fff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25);
+    }
+    .brand-text strong { display: block; font-size: 1rem; letter-spacing: 0.2px; }
+    .brand-text span { font-size: 0.7rem; color: var(--muted); }
+
+    .nav-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      padding: 10px 12px 4px;
     }
     .nav-item {
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 9px;
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.9rem;
-      transition: 0.2s;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
     .nav-item:hover, .nav-item.active {
       background: rgba(59, 130, 246, 0.14);
       color: #fff;
     }
-    .nav-footer {
+    .nav-count {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      font-weight: 600;
+    }
+    .sidebar-footer {
       margin-top: auto;
       padding: 12px;
       border-top: 1px solid var(--border);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
+      line-height: 1.5;
     }
+
+    /* Main */
     .main {
       flex: 1;
-      padding: 22px;
-      max-width: 1200px;
+      padding: 22px 26px;
+      max-width: 1280px;
       margin: 0 auto;
       width: 100%;
     }
     .topbar {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 20px;
     }
-    .topbar h1 { font-size: 1.45rem; }
-    .topbar p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      color: var(--emerald);
+    .topbar h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.2px; }
+    .topbar p { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
+    select, .ctrl-btn, .file-label {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    select:hover, .ctrl-btn:hover, .file-label:hover {
+      border-color: var(--border-glow);
+      background: var(--card-elev);
+    }
+    .ctrl-primary {
+      background: linear-gradient(135deg, var(--cobalt), var(--emerald));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+    }
+    .ctrl-primary:hover { filter: brightness(1.08); }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      font-size: 0.75rem;
+      color: var(--emerald);
+      font-weight: 500;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald);
+      animation: pulseDot 2s infinite;
+    }
+
+    /* KPI */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -111,70 +188,103 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      transition: border-color 0.2s, transform 0.2s;
+      padding: 16px 18px;
+      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
     }
-    .card:hover { border-color: rgba(59, 130, 246, 0.45); }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
-    .kpi-value { font-size: 1.35rem; font-weight: 700; }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+    .card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .kpi-value { font-size: 1.38rem; font-weight: 700; margin-top: 8px; letter-spacing: -0.3px; }
+    .kpi-sub { font-size: 0.73rem; color: var(--muted); margin-top: 6px; }
     .green { color: var(--emerald); }
-    .blue { color: var(--cobalt); }
-    .red { color: var(--danger); }
+    .blue { color: #60a5fa; }
+    .red { color: #fb7185; }
     .amber { color: var(--amber); }
 
+    /* Toolbar Slider */
+    .audit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.82rem;
+    }
+    .slider-wrap { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { accent-color: var(--cobalt); cursor: pointer; }
+
+    /* Grids */
     .grid-main {
       display: grid;
-      grid-template-columns: 1.6fr 1fr;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
       gap: 14px;
       margin-bottom: 16px;
     }
     .card-title {
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 600;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .chart-box { position: relative; height: 240px; }
 
-    .grid-bottom {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
+    /* Anomalies */
+    .anomaly-list { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
     .anomaly-item {
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 10px;
       background: rgba(244, 63, 94, 0.08);
       border: 1px solid rgba(244, 63, 94, 0.25);
-      margin-bottom: 8px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
     }
     .anomaly-item strong { color: #fda4af; }
-    .chat-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+
+    /* AI Assistant */
     .chat-messages {
-      max-height: 170px;
+      height: 195px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
       padding-right: 4px;
+      margin-bottom: 10px;
     }
     .msg {
       padding: 9px 12px;
       border-radius: 10px;
-      font-size: 0.84rem;
-      line-height: 1.45;
+      font-size: 0.83rem;
+      line-height: 1.48;
+      max-width: 92%;
+      white-space: pre-wrap;
     }
-    .msg-ai { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); }
-    .msg-user { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); align-self: flex-end; }
+    .msg-ai {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      align-self: flex-start;
+    }
+    .msg-user {
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      align-self: flex-end;
+    }
     .chat-form { display: flex; gap: 8px; }
     .chat-form input {
       flex: 1;
@@ -183,39 +293,69 @@
       color: var(--text);
       border-radius: 8px;
       padding: 9px 12px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       outline: none;
     }
     .chat-form input:focus { border-color: var(--cobalt); }
-    .btn {
-      background: linear-gradient(135deg, var(--cobalt), var(--emerald));
-      color: #fff;
-      border: none;
+    .api-settings {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
       border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      gap: 6px;
+      flex-direction: column;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .api-settings.open { display: flex; }
+    .api-settings input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+    }
+
+    /* Table */
+    .table-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .table-tools input {
+      flex: 1;
+      min-width: 180px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th, td {
       text-align: left;
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
     }
-    th { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
     .badge {
       padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.7rem;
+      font-weight: 700;
     }
     .badge-in { background: rgba(16, 185, 129, 0.16); color: var(--emerald); }
     .badge-out { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
     .badge-alert { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
-    .table-wrap { overflow-x: auto; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       body { flex-direction: column; }
       .sidebar {
         width: 100%;
@@ -226,10 +366,16 @@
         border-right: none;
         border-bottom: 1px solid var(--border);
       }
-      .brand { padding: 0 12px 0 0; }
-      .nav-footer { display: none; }
+      .brand { border-bottom: none; margin-bottom: 0; padding: 0 12px 0 0; }
+      .nav-label, .sidebar-footer { display: none; }
+      .main { padding: 16px; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .grid-main, .grid-bottom { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .controls, .chat-form, .api-settings, .table-tools, .audit-bar { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { border: 1px solid #ccc; background: #fff; color: #000; box-shadow: none; }
     }
   </style>
 </head>
@@ -237,92 +383,148 @@
   <aside class="sidebar">
     <div class="brand">
       <div class="brand-badge">FG</div>
-      <span>FinGuard AI</span>
+      <div class="brand-text">
+        <strong>FinGuard AI</strong>
+        <span>Global Audit Suite</span>
+      </div>
     </div>
-    <a class="nav-item active" href="#overview">Overview</a>
-    <a class="nav-item" href="#anomali">Anomali</a>
-    <a class="nav-item" href="#assistant">AI Assistant</a>
-    <a class="nav-item" href="#transaksi">Transaksi</a>
-    <div class="nav-footer">
-      DianLab Portfolio<br />SQLite · Python · Z-Score
+    <div class="nav-label" data-i18n="navPlatform">Platform</div>
+    <a class="nav-item active" href="#overview" data-i18n="navOverview">Overview</a>
+    <a class="nav-item" href="#analytics" data-i18n="navAnalytics">Analytics</a>
+    <a class="nav-item" href="#anomalies">
+      <span data-i18n="navAnomalies">Risk Alerts</span>
+      <span class="nav-count" id="navRiskCount">0</span>
+    </a>
+    <a class="nav-item" href="#assistant" data-i18n="navAI">AI Assistant</a>
+    <a class="nav-item" href="#ledger" data-i18n="navLedger">Audit Ledger</a>
+    <div class="sidebar-footer">
+      100% Client-Side Privacy<br />
+      SQLite · Z-Score · CSV Audit<br />
+      Built by <strong>DianLab</strong>
     </div>
   </aside>
 
   <main class="main" id="overview">
-    <header class="topbar">
+    <header class="topbar reveal">
       <div>
-        <h1>UMKM Insight Hub</h1>
-        <p>Dashboard Audit Keuangan &amp; Deteksi Anomali berbasis SQLite + Z-Score</p>
+        <h1 data-i18n="title">Global Financial Audit &amp; Risk Intelligence</h1>
+        <p data-i18n="subtitle">Enterprise anomaly detection &amp; AI advisory for individuals and organizations worldwide</p>
       </div>
-      <span class="pill" id="statusPill">Memuat data...</span>
+      <div class="controls">
+        <span class="status-pill"><span class="dot"></span><span id="statusText">Ready</span></span>
+        <select id="currencySelect" title="Currency">
+          <option value="IDR">IDR (Rp)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="SGD">SGD (S$)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+        <select id="langSelect" title="Language">
+          <option value="en">EN</option>
+          <option value="id">ID</option>
+        </select>
+        <label class="file-label">
+          <span data-i18n="uploadBtn">Upload CSV</span>
+          <input type="file" id="csvUpload" accept=".csv" hidden />
+        </label>
+        <button class="ctrl-btn" id="exportCsvBtn" data-i18n="exportBtn">Export Report</button>
+        <button class="ctrl-btn ctrl-primary" onclick="window.print()" data-i18n="printBtn">Print PDF</button>
+      </div>
     </header>
 
-    <section class="kpi-grid">
+    <section class="kpi-grid reveal">
       <div class="card">
-        <div class="kpi-label">Total Pemasukan</div>
-        <div class="kpi-value green" id="kpiMasuk">Rp0</div>
-        <div class="kpi-sub">Arus kas masuk</div>
+        <div class="kpi-label"><span data-i18n="kpiIn">Total Inflow</span><span>↗</span></div>
+        <div class="kpi-value green" id="kpiMasuk">0</div>
+        <div class="kpi-sub" data-i18n="kpiInSub">Recorded revenue &amp; credits</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Total Pengeluaran</div>
-        <div class="kpi-value blue" id="kpiKeluar">Rp0</div>
-        <div class="kpi-sub" id="kpiMean">Rata-rata: Rp0</div>
+        <div class="kpi-label"><span data-i18n="kpiOut">Total Outflow</span><span>↘</span></div>
+        <div class="kpi-value blue" id="kpiKeluar">0</div>
+        <div class="kpi-sub" id="kpiMean">Avg: 0</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Saldo Bersih</div>
-        <div class="kpi-value" id="kpiSaldo">Rp0</div>
-        <div class="kpi-sub">Selisih masuk &amp; keluar</div>
+        <div class="kpi-label"><span data-i18n="kpiNet">Net Balance</span><span>⚖</span></div>
+        <div class="kpi-value" id="kpiSaldo">0</div>
+        <div class="kpi-sub" id="kpiMargin">Burn Ratio: 0%</div>
       </div>
       <div class="card">
-        <div class="kpi-label">Anomali Terdeteksi</div>
+        <div class="kpi-label"><span data-i18n="kpiRisk">Flagged Anomalies</span><span>⚠</span></div>
         <div class="kpi-value red" id="kpiAnomali">0</div>
-        <div class="kpi-sub" id="kpiZ">Threshold Z-score</div>
+        <div class="kpi-sub" id="kpiRiskScore">Risk Level: Low</div>
       </div>
     </section>
 
-    <section class="grid-main">
+    <section class="audit-bar reveal">
+      <div class="slider-wrap">
+        <strong data-i18n="zLabel">Z-Score Sensitivity Threshold:</strong>
+        <input type="range" id="zSlider" min="0.8" max="2.5" step="0.1" value="1.2" />
+        <span class="blue" id="zValue">1.2</span>
+      </div>
+      <span style="color:var(--muted)" data-i18n="privacyNote">Data processed locally in your browser — no server upload required.</span>
+    </section>
+
+    <section class="grid-main reveal" id="analytics">
       <div class="card">
         <div class="card-title">
-          <span>Arus Kas Harian</span>
-          <span class="muted" style="font-size:0.75rem;color:var(--muted)">Pemasukan vs Pengeluaran</span>
+          <span data-i18n="chartFlow">Cashflow Trend</span>
+          <span style="font-size:0.74rem;color:var(--muted)">Inflow vs Outflow</span>
         </div>
         <div class="chart-box"><canvas id="cashflowChart"></canvas></div>
       </div>
       <div class="card">
-        <div class="card-title"><span>Pengeluaran per Kategori</span></div>
+        <div class="card-title"><span data-i18n="chartCat">Expense Distribution</span></div>
         <div class="chart-box"><canvas id="categoryChart"></canvas></div>
       </div>
     </section>
 
-    <section class="grid-bottom">
-      <div class="card" id="anomali">
-        <div class="card-title"><span>Alert Anomali (Perlu Audit)</span></div>
-        <div id="anomalyList"></div>
+    <section class="grid-bottom reveal">
+      <div class="card" id="anomalies">
+        <div class="card-title"><span data-i18n="alertTitle">Flagged Risk &amp; Anomaly Log</span></div>
+        <div class="anomaly-list" id="anomalyList"></div>
       </div>
 
-      <div class="card chat-box" id="assistant">
-        <div class="card-title"><span>AI Business Assistant</span></div>
+      <div class="card" id="assistant">
+        <div class="card-title">
+          <span data-i18n="aiTitle">FinGuard AI Assistant</span>
+          <button type="button" class="ctrl-btn" id="toggleApiBtn" style="padding:4px 8px;font-size:0.72rem;">API Settings</button>
+        </div>
         <div class="chat-messages" id="chatMessages">
-          <div class="msg msg-ai">Halo! Tanya apa saja tentang data UMKM ini, misalnya: <em>"kategori terbesar"</em>, <em>"anomali"</em>, atau <em>"saldo"</em>.</div>
+          <div class="msg msg-ai" id="aiGreeting">Hello! I'm FinGuard AI. Ask me about this audit report (anomalies, cashflow, top category, burn ratio) or any general finance &amp; business question.</div>
         </div>
         <form class="chat-form" id="chatForm">
-          <input type="text" id="chatInput" placeholder="Contoh: Berapa total anomali?" autocomplete="off" />
-          <button type="submit" class="btn">Kirim</button>
+          <input type="text" id="chatInput" placeholder="Ask about audit findings or any finance topic..." autocomplete="off" />
+          <button type="submit" class="ctrl-btn ctrl-primary">Send</button>
         </form>
+        <div class="api-settings" id="apiSettings">
+          <span style="color:var(--muted)">Optional: Connect OpenAI-compatible endpoint (e.g. OpenRouter or local FreeLLMAPI <code>http://127.0.0.1:3001/v1/chat/completions</code>). Leave blank for built-in smart mode.</span>
+          <input type="text" id="apiUrl" placeholder="Endpoint URL (optional)" />
+          <input type="password" id="apiKey" placeholder="API Key (stored only in browser session)" />
+          <input type="text" id="apiModel" placeholder="Model name (e.g. openrouter/free)" />
+        </div>
       </div>
     </section>
 
-    <section class="card" id="transaksi">
-      <div class="card-title"><span>Riwayat Transaksi (SQL Export)</span></div>
+    <section class="card reveal" id="ledger">
+      <div class="card-title"><span data-i18n="ledgerTitle">Audit Transaction Ledger</span></div>
+      <div class="table-tools">
+        <input type="text" id="searchInput" placeholder="Search description or category..." />
+        <select id="filterType">
+          <option value="all">All Records</option>
+          <option value="anomaly">Anomalies Only</option>
+          <option value="masuk">Inflow Only</option>
+          <option value="keluar">Outflow Only</option>
+        </select>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Tanggal</th>
-              <th>Kategori</th>
-              <th>Keterangan</th>
-              <th>Tipe</th>
-              <th>Nominal</th>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Status</th>
+              <th>Amount</th>
               <th>Z-Score</th>
             </tr>
           </thead>
@@ -333,78 +535,175 @@
   </main>
 
   <script>
-    const fmt = (n) => "Rp" + Number(n || 0).toLocaleString("id-ID");
-    let appData = null;
+    const RATES = {
+      IDR: { sym: "Rp", rate: 1, locale: "id-ID", dec: 0 },
+      USD: { sym: "$", rate: 1 / 16000, locale: "en-US", dec: 2 },
+      EUR: { sym: "€", rate: 1 / 17300, locale: "de-DE", dec: 2 },
+      SGD: { sym: "S$", rate: 1 / 11900, locale: "en-SG", dec: 2 },
+      GBP: { sym: "£", rate: 1 / 20200, locale: "en-GB", dec: 2 }
+    };
 
-    async function loadDashboard() {
-      const res = await fetch("data.json");
-      appData = await res.json();
-      const s = appData.summary;
+    const I18N = {
+      en: {
+        navPlatform: "Platform", navOverview: "Overview", navAnalytics: "Analytics",
+        navAnomalies: "Risk Alerts", navAI: "AI Assistant", navLedger: "Audit Ledger",
+        title: "Global Financial Audit & Risk Intelligence",
+        subtitle: "Enterprise anomaly detection & AI advisory for individuals and organizations worldwide",
+        uploadBtn: "Upload CSV", exportBtn: "Export Report", printBtn: "Print PDF",
+        kpiIn: "Total Inflow", kpiInSub: "Recorded revenue & credits",
+        kpiOut: "Total Outflow", kpiNet: "Net Balance", kpiRisk: "Flagged Anomalies",
+        zLabel: "Z-Score Sensitivity Threshold:",
+        privacyNote: "Data processed locally in your browser — no server upload required.",
+        chartFlow: "Cashflow Trend", chartCat: "Expense Distribution",
+        alertTitle: "Flagged Risk & Anomaly Log", aiTitle: "FinGuard AI Assistant",
+        ledgerTitle: "Audit Transaction Ledger"
+      },
+      id: {
+        navPlatform: "Platform", navOverview: "Ringkasan", navAnalytics: "Analitik",
+        navAnomalies: "Alert Risiko", navAI: "Asisten AI", navLedger: "Buku Audit",
+        title: "Audit Keuangan Global & Intelijen Risiko",
+        subtitle: "Deteksi anomali & asisten AI profesional untuk individu dan perusahaan di seluruh dunia",
+        uploadBtn: "Unggah CSV", exportBtn: "Ekspor Laporan", printBtn: "Cetak PDF",
+        kpiIn: "Total Pemasukan", kpiInSub: "Pendapatan & arus masuk",
+        kpiOut: "Total Pengeluaran", kpiNet: "Saldo Bersih", kpiRisk: "Anomali Terdeteksi",
+        zLabel: "Sensitivitas Z-Score:",
+        privacyNote: "Data diproses lokal di browser Anda — aman tanpa upload ke server.",
+        chartFlow: "Tren Arus Kas", chartCat: "Distribusi Pengeluaran",
+        alertTitle: "Log Risiko & Anomali", aiTitle: "Asisten AI FinGuard",
+        ledgerTitle: "Buku Transaksi Audit"
+      }
+    };
 
-      document.getElementById("statusPill").textContent = `● Live · ${s.total_transaksi} transaksi`;
-      document.getElementById("kpiMasuk").textContent = fmt(s.total_masuk);
-      document.getElementById("kpiKeluar").textContent = fmt(s.total_keluar);
-      document.getElementById("kpiMean").textContent = `Rata-rata: ${fmt(s.mean_expense)}`;
+    let rawTransactions = [];
+    let currentAudit = null;
+    let flowChart = null;
+    let catChart = null;
+
+    function fmt(idrAmount) {
+      const code = document.getElementById("currencySelect").value;
+      const cfg = RATES[code];
+      const val = Number(idrAmount || 0) * cfg.rate;
+      return cfg.sym + val.toLocaleString(cfg.locale, { minimumFractionDigits: cfg.dec, maximumFractionDigits: cfg.dec });
+    }
+
+    function applyLang() {
+      const lang = document.getElementById("langSelect").value;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+    }
+
+    function computeAudit() {
+      const zThresh = parseFloat(document.getElementById("zSlider").value);
+      document.getElementById("zValue").textContent = zThresh.toFixed(1);
+
+      const txs = rawTransactions.map(r => ({ ...r, z_score: 0, is_anomaly: false }));
+      const totalMasuk = txs.filter(t => t.tipe === "masuk").reduce((s, t) => s + t.nominal, 0);
+      const expenses = txs.filter(t => t.tipe === "keluar");
+      const totalKeluar = expenses.reduce((s, t) => s + t.nominal, 0);
+      const saldo = totalMasuk - totalKeluar;
+
+      const mean = expenses.length ? totalKeluar / expenses.length : 0;
+      const variance = expenses.length > 1
+        ? expenses.reduce((s, t) => s + Math.pow(t.nominal - mean, 2), 0) / (expenses.length - 1)
+        : 0;
+      const stdev = Math.sqrt(variance);
+
+      const anomalies = [];
+      expenses.forEach(t => {
+        const z = stdev > 0 ? (t.nominal - mean) / stdev : 0;
+        t.z_score = Number(z.toFixed(2));
+        if (z >= zThresh) {
+          t.is_anomaly = true;
+          anomalies.push(t);
+        }
+      });
+
+      const catMap = {};
+      expenses.forEach(t => {
+        if (!catMap[t.kategori]) catMap[t.kategori] = { kategori: t.kategori, total: 0, jumlah: 0 };
+        catMap[t.kategori].total += t.nominal;
+        catMap[t.kategori].jumlah += 1;
+      });
+      const breakdown = Object.values(catMap).sort((a, b) => b.total - a.total);
+
+      currentAudit = {
+        summary: { totalMasuk, totalKeluar, saldo, mean, zThresh, count: txs.length, anomalyCount: anomalies.length },
+        breakdown, anomalies, transactions: txs
+      };
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const s = currentAudit.summary;
+      document.getElementById("statusText").textContent = `${s.count} records audited`;
+      document.getElementById("kpiMasuk").textContent = fmt(s.totalMasuk);
+      document.getElementById("kpiKeluar").textContent = fmt(s.totalKeluar);
+      document.getElementById("kpiMean").textContent = `Avg: ${fmt(s.mean)}`;
       const saldoEl = document.getElementById("kpiSaldo");
       saldoEl.textContent = fmt(s.saldo);
       saldoEl.className = "kpi-value " + (s.saldo >= 0 ? "green" : "red");
-      document.getElementById("kpiAnomali").textContent = s.anomaly_count;
-      document.getElementById("kpiZ").textContent = `Ambang Z-score ≥ ${s.z_threshold}`;
+      const burn = s.totalMasuk > 0 ? Math.round((s.totalKeluar / s.totalMasuk) * 100) : 0;
+      document.getElementById("kpiMargin").textContent = `Burn Ratio: ${burn}%`;
+      document.getElementById("kpiAnomali").textContent = s.anomalyCount;
+      document.getElementById("navRiskCount").textContent = s.anomalyCount;
+      const riskLabel = s.anomalyCount >= 2 ? "High Risk" : s.anomalyCount === 1 ? "Moderate" : "Low Risk";
+      document.getElementById("kpiRiskScore").textContent = `Risk Level: ${riskLabel}`;
 
-      // Anomaly list
       const anomBox = document.getElementById("anomalyList");
-      anomBox.innerHTML = appData.anomalies.length
-        ? appData.anomalies.map(a => `
+      anomBox.innerHTML = currentAudit.anomalies.length
+        ? currentAudit.anomalies.map(a => `
             <div class="anomaly-item">
               <strong>#${a.id} · ${a.tanggal} · ${fmt(a.nominal)} (z=${a.z_score})</strong><br/>
               ${a.kategori} — ${a.keterangan}
             </div>
           `).join("")
-        : `<p style="color:var(--emerald);font-size:0.86rem;">Tidak ada anomali terdeteksi.</p>`;
+        : `<p style="color:var(--emerald);font-size:0.84rem;">No anomalies exceed Z-score ≥ ${s.zThresh}.</p>`;
 
-      // Table
-      document.getElementById("txTable").innerHTML = appData.transactions.map(t => `
+      renderTable();
+      renderCharts();
+    }
+
+    function renderTable() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const f = document.getElementById("filterType").value;
+      const rows = currentAudit.transactions.filter(t => {
+        if (f === "anomaly" && !t.is_anomaly) return false;
+        if (f === "masuk" && t.tipe !== "masuk") return false;
+        if (f === "keluar" && t.tipe !== "keluar") return false;
+        if (q && !(t.keterangan.toLowerCase().includes(q) || t.kategori.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      document.getElementById("txTable").innerHTML = rows.map(t => `
         <tr>
           <td>${t.tanggal}</td>
           <td>${t.kategori}</td>
           <td>${t.keterangan}</td>
-          <td>${t.is_anomaly ? '<span class="badge badge-alert">ANOMALI</span>' : t.tipe === 'masuk' ? '<span class="badge badge-in">MASUK</span>' : '<span class="badge badge-out">KELUAR</span>'}</td>
+          <td>${t.is_anomaly ? '<span class="badge badge-alert">ANOMALY</span>' : t.tipe === 'masuk' ? '<span class="badge badge-in">INFLOW</span>' : '<span class="badge badge-out">OUTFLOW</span>'}</td>
           <td>${fmt(t.nominal)}</td>
           <td>${t.tipe === 'keluar' ? t.z_score : '-'}</td>
         </tr>
       `).join("");
+    }
 
-      // Charts
-      const labels = appData.transactions.map(t => t.tanggal.slice(5));
-      const inData = appData.transactions.map(t => t.tipe === "masuk" ? t.nominal : 0);
-      const outData = appData.transactions.map(t => t.tipe === "keluar" ? t.nominal : 0);
+    function renderCharts() {
+      const labels = currentAudit.transactions.map(t => t.tanggal.slice(5));
+      const inData = currentAudit.transactions.map(t => t.tipe === "masuk" ? t.nominal : 0);
+      const outData = currentAudit.transactions.map(t => t.tipe === "keluar" ? t.nominal : 0);
 
-      new Chart(document.getElementById("cashflowChart"), {
+      if (flowChart) flowChart.destroy();
+      flowChart = new Chart(document.getElementById("cashflowChart"), {
         type: "line",
         data: {
           labels,
           datasets: [
-            {
-              label: "Pengeluaran",
-              data: outData,
-              borderColor: "#3b82f6",
-              backgroundColor: "rgba(59,130,246,0.18)",
-              fill: true,
-              tension: 0.35
-            },
-            {
-              label: "Pemasukan",
-              data: inData,
-              borderColor: "#10b981",
-              backgroundColor: "rgba(16,185,129,0.15)",
-              fill: true,
-              tension: 0.35
-            }
+            { label: "Outflow", data: outData, borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.16)", fill: true, tension: 0.35 },
+            { label: "Inflow", data: inData, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.14)", fill: true, tension: 0.35 }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: { legend: { labels: { color: "#cbd5e1" } } },
           scales: {
             x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
@@ -413,57 +712,134 @@
         }
       });
 
-      new Chart(document.getElementById("categoryChart"), {
+      if (catChart) catChart.destroy();
+      catChart = new Chart(document.getElementById("categoryChart"), {
         type: "doughnut",
         data: {
-          labels: appData.breakdown.map(b => b.kategori),
+          labels: currentAudit.breakdown.map(b => b.kategori),
           datasets: [{
-            data: appData.breakdown.map(b => b.total),
-            backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#f43f5e"],
+            data: currentAudit.breakdown.map(b => b.total),
+            backgroundColor: ["#3b82f6", "#10b981", "#f59e0b", "#6366f1", "#f43f5e"],
             borderWidth: 0
           }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
+          responsive: true, maintainAspectRatio: false,
           plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1" } } }
         }
       });
     }
 
-    function answerQuestion(q) {
-      if (!appData) return "Data belum selesai dimuat.";
-      const text = q.toLowerCase();
-      const s = appData.summary;
-      if (text.includes("anomali") || text.includes("aneh") || text.includes("audit")) {
-        if (!appData.anomalies.length) return "Tidak ada transaksi anomali saat ini.";
-        const list = appData.anomalies.map(a => `${a.tanggal} (${fmt(a.nominal)}, z=${a.z_score})`).join(", ");
-        return `Ditemukan ${s.anomaly_count} transaksi anomali yang perlu diaudit ulang: ${list}.`;
+    function smartLocalReply(q) {
+      const t = q.toLowerCase();
+      const s = currentAudit.summary;
+      if (t.includes("anomali") || t.includes("anomaly") || t.includes("risk") || t.includes("fraud") || t.includes("risiko")) {
+        if (!currentAudit.anomalies.length) return `No anomalies detected at Z-score >= ${s.zThresh}. All expenses fall within normal statistical variance.`;
+        return `Found ${s.anomalyCount} flagged transactions (Z-score >= ${s.zThresh}):\n` +
+          currentAudit.anomalies.map(a => `• ${a.tanggal} | ${a.kategori} | ${fmt(a.nominal)} (z=${a.z_score}) — ${a.keterangan}`).join("\n") +
+          `\n\nRecommendation: Request supporting invoices, verify duplicate transfers, and require dual approval above ${fmt(s.mean * 2)}.`;
       }
-      if (text.includes("kategori") || text.includes("terbesar") || text.includes("boros")) {
-        const top = appData.breakdown[0];
-        return top ? `Pengeluaran terbesar ada di kategori "${top.kategori}" sebesar ${fmt(top.total)} (${top.jumlah} transaksi).` : "Belum ada data pengeluaran.";
+      if (t.includes("kategori") || t.includes("category") || t.includes("top") || t.includes("terbesar") || t.includes("boros")) {
+        const top = currentAudit.breakdown[0];
+        return top ? `Largest expense category is "${top.kategori}" at ${fmt(top.total)} across ${top.jumlah} transactions (${Math.round(top.total / s.totalKeluar * 100)}% of total outflow).` : "No expense categories recorded.";
       }
-      if (text.includes("saldo") || text.includes("untung") || text.includes("rugi")) {
-        const status = s.saldo >= 0 ? "surplus" : "defisit";
-        return `Saldo bersih saat ini ${fmt(s.saldo)} (${status}), dari pemasukan ${fmt(s.total_masuk)} dan pengeluaran ${fmt(s.total_keluar)}.`;
+      if (t.includes("saldo") || t.includes("balance") || t.includes("cashflow") || t.includes("profit") || t.includes("rugi") || t.includes("untung")) {
+        const status = s.saldo >= 0 ? "surplus" : "deficit";
+        return `Net balance is ${fmt(s.saldo)} (${status}). Inflow: ${fmt(s.totalMasuk)} | Outflow: ${fmt(s.totalKeluar)}.`;
       }
-      return `Ringkasan cepat: Pemasukan ${fmt(s.total_masuk)}, Pengeluaran ${fmt(s.total_keluar)}, Saldo ${fmt(s.saldo)}, dengan ${s.anomaly_count} anomali. Coba tanya soal "anomali", "kategori terbesar", atau "saldo".`;
+      if (t.includes("z-score") || t.includes("z score")) {
+        return `A Z-score measures how many standard deviations a transaction is from the average expense (${fmt(s.mean)}). Values above your threshold (${s.zThresh}) are flagged as statistical outliers for audit review.`;
+      }
+      if (t.includes("audit") || t.includes("ifrs") || t.includes("gaap")) {
+        return `Standard financial audit workflow:\n1. Reconcile bank & ledger records\n2. Flag statistical outliers (Z-score / Benford's Law)\n3. Verify vouchers & segregation of duties\n4. Document findings & remediation plan.\nTip: You can connect an OpenRouter/FreeLLMAPI endpoint in "API Settings" above for full open-ended LLM answers!`;
+      }
+      return `Audit Summary: Inflow ${fmt(s.totalMasuk)}, Outflow ${fmt(s.totalKeluar)}, Net ${fmt(s.saldo)}, ${s.anomalyCount} anomalies.\nAsk about "anomalies", "top category", "cashflow", "z-score", or connect an LLM endpoint in API Settings for unrestricted AI chat.`;
     }
 
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("chatInput");
       const q = input.value.trim();
       if (!q) return;
       const box = document.getElementById("chatMessages");
       box.innerHTML += `<div class="msg msg-user">${q}</div>`;
-      box.innerHTML += `<div class="msg msg-ai">${answerQuestion(q)}</div>`;
-      box.scrollTop = box.scrollHeight;
       input.value = "";
+      box.scrollTop = box.scrollHeight;
+
+      const apiUrl = document.getElementById("apiUrl").value.trim();
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const apiModel = document.getElementById("apiModel").value.trim() || "openrouter/free";
+
+      if (apiUrl) {
+        const loading = document.createElement("div");
+        loading.className = "msg msg-ai";
+        loading.textContent = "Thinking...";
+        box.appendChild(loading);
+        try {
+          const ctx = `You are FinGuard AI, a global financial audit assistant. Current audit summary: Inflow=${fmt(currentAudit.summary.totalMasuk)}, Outflow=${fmt(currentAudit.summary.totalKeluar)}, Net=${fmt(currentAudit.summary.saldo)}, Anomalies=${currentAudit.summary.anomalyCount}. Answer the user clearly and helpfully.`;
+          const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...(apiKey ? { "Authorization": `Bearer ${apiKey}` } : {}) },
+            body: JSON.stringify({ model: apiModel, messages: [{ role: "system", content: ctx }, { role: "user", content: q }] })
+          });
+          const data = await res.json();
+          loading.textContent = data.choices?.[0]?.message?.content || smartLocalReply(q);
+        } catch (err) {
+          loading.textContent = smartLocalReply(q);
+        }
+      } else {
+        box.innerHTML += `<div class="msg msg-ai">${smartLocalReply(q)}</div>`;
+      }
+      box.scrollTop = box.scrollHeight;
     });
 
-    loadDashboard();
+    document.getElementById("toggleApiBtn").addEventListener("click", () => {
+      document.getElementById("apiSettings").classList.toggle("open");
+    });
+    document.getElementById("zSlider").addEventListener("input", computeAudit);
+    document.getElementById("currencySelect").addEventListener("change", renderDashboard);
+    document.getElementById("langSelect").addEventListener("change", applyLang);
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("filterType").addEventListener("change", renderTable);
+
+    document.getElementById("csvUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const lines = ev.target.result.trim().split(/\r?\n/);
+        const parsed = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(",");
+          if (cols.length >= 5) {
+            parsed.push({
+              id: i, tanggal: cols[0].trim(), kategori: cols[1].trim(),
+              keterangan: cols[2].trim(), nominal: parseFloat(cols[3]) || 0, tipe: cols[4].trim().toLowerCase()
+            });
+          }
+        }
+        if (parsed.length) { rawTransactions = parsed; computeAudit(); }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const header = "tanggal,kategori,keterangan,tipe,nominal,z_score,is_anomaly\n";
+      const body = currentAudit.transactions.map(t => `${t.tanggal},${t.kategori},"${t.keterangan}",${t.tipe},${t.nominal},${t.z_score},${t.is_anomaly}`).join("\n");
+      const blob = new Blob([header + body], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "finguard-audit-report.csv";
+      a.click();
+    });
+
+    async function init() {
+      const res = await fetch("data.json");
+      const data = await res.json();
+      rawTransactions = data.transactions || [];
+      computeAudit();
+    }
+    init();
   </script>
 </body>
 </html>
