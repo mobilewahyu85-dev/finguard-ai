@@ -1,0 +1,162 @@
+{
+  "summary": {
+    "total_masuk": 1770000,
+    "total_keluar": 7465000,
+    "saldo": -5695000,
+    "anomaly_count": 2,
+    "mean_expense": 829444,
+    "z_threshold": 1.2,
+    "total_transaksi": 11
+  },
+  "breakdown": [
+    {
+      "kategori": "Lainnya",
+      "total": 6300000,
+      "jumlah": 2
+    },
+    {
+      "kategori": "Bahan Baku",
+      "total": 660000,
+      "jumlah": 3
+    },
+    {
+      "kategori": "Operasional",
+      "total": 505000,
+      "jumlah": 4
+    }
+  ],
+  "anomalies": [
+    {
+      "id": 18,
+      "tanggal": "2026-12-07",
+      "kategori": "Lainnya",
+      "keterangan": "Pengeluaran tidak tercatat jelas",
+      "nominal": 3500000,
+      "tipe": "keluar",
+      "z_score": 2.01,
+      "is_anomaly": true
+    },
+    {
+      "id": 22,
+      "tanggal": "2026-12-11",
+      "kategori": "Lainnya",
+      "keterangan": "Transfer ganda ke supplier",
+      "nominal": 2800000,
+      "tipe": "keluar",
+      "z_score": 1.48,
+      "is_anomaly": true
+    }
+  ],
+  "transactions": [
+    {
+      "id": 12,
+      "tanggal": "2026-12-01",
+      "kategori": "Operasional",
+      "keterangan": "Beli token listrik toko",
+      "nominal": 150000,
+      "tipe": "keluar",
+      "z_score": -0.51,
+      "is_anomaly": false
+    },
+    {
+      "id": 13,
+      "tanggal": "2026-12-02",
+      "kategori": "Bahan Baku",
+      "keterangan": "Belanja bahan harian",
+      "nominal": 220000,
+      "tipe": "keluar",
+      "z_score": -0.46,
+      "is_anomaly": false
+    },
+    {
+      "id": 14,
+      "tanggal": "2026-12-03",
+      "kategori": "Penjualan",
+      "keterangan": "Pendapatan harian",
+      "nominal": 850000,
+      "tipe": "masuk",
+      "z_score": 0.0,
+      "is_anomaly": false
+    },
+    {
+      "id": 15,
+      "tanggal": "2026-12-04",
+      "kategori": "Operasional",
+      "keterangan": "Paket internet & pulsa",
+      "nominal": 100000,
+      "tipe": "keluar",
+      "z_score": -0.55,
+      "is_anomaly": false
+    },
+    {
+      "id": 16,
+      "tanggal": "2026-12-05",
+      "kategori": "Bahan Baku",
+      "keterangan": "Belanja bahan harian",
+      "nominal": 210000,
+      "tipe": "keluar",
+      "z_score": -0.47,
+      "is_anomaly": false
+    },
+    {
+      "id": 17,
+      "tanggal": "2026-12-06",
+      "kategori": "Operasional",
+      "keterangan": "Biaya transportasi kirim",
+      "nominal": 75000,
+      "tipe": "keluar",
+      "z_score": -0.57,
+      "is_anomaly": false
+    },
+    {
+      "id": 18,
+      "tanggal": "2026-12-07",
+      "kategori": "Lainnya",
+      "keterangan": "Pengeluaran tidak tercatat jelas",
+      "nominal": 3500000,
+      "tipe": "keluar",
+      "z_score": 2.01,
+      "is_anomaly": true
+    },
+    {
+      "id": 19,
+      "tanggal": "2026-12-08",
+      "kategori": "Bahan Baku",
+      "keterangan": "Belanja bahan harian",
+      "nominal": 230000,
+      "tipe": "keluar",
+      "z_score": -0.45,
+      "is_anomaly": false
+    },
+    {
+      "id": 20,
+      "tanggal": "2026-12-09",
+      "kategori": "Penjualan",
+      "keterangan": "Pendapatan harian",
+      "nominal": 920000,
+      "tipe": "masuk",
+      "z_score": 0.0,
+      "is_anomaly": false
+    },
+    {
+      "id": 21,
+      "tanggal": "2026-12-10",
+      "kategori": "Operasional",
+      "keterangan": "Servis alat kasir",
+      "nominal": 180000,
+      "tipe": "keluar",
+      "z_score": -0.49,
+      "is_anomaly": false
+    },
+    {
+      "id": 22,
+      "tanggal": "2026-12-11",
+      "kategori": "Lainnya",
+      "keterangan": "Transfer ganda ke supplier",
+      "nominal": 2800000,
+      "tipe": "keluar",
+      "z_score": 1.48,
+      "is_anomaly": true
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""FinGuard AI - Lightweight SQLite Expense Auditor & Anomaly Detector."""
+"""FinGuard AI - SQLite Expense Auditor, Anomaly Detector & JSON Exporter."""
 
 import argparse
 import csv
+import json
 import sqlite3
 import statistics
 import sys
@@ -52,61 +53,87 @@ def import_csv(conn: sqlite3.Connection, csv_path: Path) -> int:
     return 0
 
 
-def audit_report(conn: sqlite3.Connection, z_threshold: float = 1.8) -> None:
+def build_report(conn: sqlite3.Connection, z_threshold: float = 1.5) -> dict:
     cur = conn.cursor()
 
     total_masuk = cur.execute("SELECT COALESCE(SUM(nominal), 0) FROM transaksi WHERE tipe='masuk'").fetchone()[0]
     total_keluar = cur.execute("SELECT COALESCE(SUM(nominal), 0) FROM transaksi WHERE tipe='keluar'").fetchone()[0]
     saldo = total_masuk - total_keluar
 
+    breakdown = [
+        {"kategori": kat, "total": tot, "jumlah": jml}
+        for kat, tot, jml in cur.execute("""
+            SELECT kategori, SUM(nominal), COUNT(*)
+            FROM transaksi
+            WHERE tipe = 'keluar'
+            GROUP BY kategori
+            ORDER BY SUM(nominal) DESC
+        """)
+    ]
+
+    all_rows = [
+        {"id": r[0], "tanggal": r[1], "kategori": r[2], "keterangan": r[3], "nominal": r[4], "tipe": r[5], "z_score": 0.0, "is_anomaly": False}
+        for r in cur.execute("""
+            SELECT id, tanggal, kategori, keterangan, nominal, tipe
+            FROM transaksi
+            ORDER BY tanggal ASC, id ASC
+        """)
+    ]
+
+    expenses = [r for r in all_rows if r["tipe"] == "keluar"]
+    amounts = [r["nominal"] for r in expenses]
+    mean = statistics.mean(amounts) if amounts else 0
+    stdev = statistics.stdev(amounts) if len(amounts) > 1 else 0
+
+    anomalies = []
+    for r in expenses:
+        z = (r["nominal"] - mean) / stdev if stdev > 0 else 0
+        r["z_score"] = round(z, 2)
+        if z >= z_threshold:
+            r["is_anomaly"] = True
+            anomalies.append(r)
+
+    return {
+        "summary": {
+            "total_masuk": total_masuk,
+            "total_keluar": total_keluar,
+            "saldo": saldo,
+            "anomaly_count": len(anomalies),
+            "mean_expense": round(mean),
+            "z_threshold": z_threshold,
+            "total_transaksi": len(all_rows),
+        },
+        "breakdown": breakdown,
+        "anomalies": anomalies,
+        "transactions": all_rows,
+    }
+
+
+def print_report(data: dict) -> None:
+    s = data["summary"]
     print("\n=== FinGuard AI — Ringkasan Keuangan (SQL) ===")
-    print(f"Total Pemasukan   : Rp{total_masuk:,.0f}")
-    print(f"Total Pengeluaran : Rp{total_keluar:,.0f}")
-    print(f"Saldo Bersih      : Rp{saldo:,.0f}")
+    print(f"Total Pemasukan   : Rp{s['total_masuk']:,.0f}")
+    print(f"Total Pengeluaran : Rp{s['total_keluar']:,.0f}")
+    print(f"Saldo Bersih      : Rp{s['saldo']:,.0f}")
+    print(f"Rata-rata Keluar  : Rp{s['mean_expense']:,.0f}")
 
     print("\n--- Breakdown Pengeluaran per Kategori ---")
-    for kategori, total, jml in cur.execute("""
-        SELECT kategori, SUM(nominal), COUNT(*)
-        FROM transaksi
-        WHERE tipe = 'keluar'
-        GROUP BY kategori
-        ORDER BY SUM(nominal) DESC
-    """):
-        print(f"- {kategori:<15}: Rp{total:,.0f} ({jml} transaksi)")
+    for b in data["breakdown"]:
+        print(f"- {b['kategori']:<15}: Rp{b['total']:,.0f} ({b['jumlah']} transaksi)")
 
-    expenses = cur.execute("""
-        SELECT id, tanggal, kategori, keterangan, nominal
-        FROM transaksi
-        WHERE tipe = 'keluar'
-        ORDER BY tanggal ASC
-    """).fetchall()
-
-    amounts = [row[4] for row in expenses]
-    if len(amounts) < 3:
-        print("\n[INFO] Data pengeluaran terlalu sedikit untuk deteksi anomali.")
-        return
-
-    mean = statistics.mean(amounts)
-    stdev = statistics.stdev(amounts)
-
-    print(f"\n--- Deteksi Anomali (Mean: Rp{mean:,.0f} | Z-score >= {z_threshold}) ---")
-    found = 0
-    for row_id, tgl, kat, ket, nom in expenses:
-        z = (nom - mean) / stdev if stdev > 0 else 0
-        if z >= z_threshold:
-            found += 1
-            print(f"[ANOMALI] #{row_id} | {tgl} | {kat} | Rp{nom:,.0f} (z={z:.2f}) -> {ket}")
-
-    if found == 0:
+    print(f"\n--- Deteksi Anomali (Z-score >= {s['z_threshold']}) ---")
+    if not data["anomalies"]:
         print("[OK] Tidak ditemukan transaksi pengeluaran yang mencurigakan.")
     else:
-        print(f"\n[RINGKASAN] Ditemukan {found} transaksi yang perlu diaudit ulang.")
+        for a in data["anomalies"]:
+            print(f"[ANOMALI] #{a['id']} | {a['tanggal']} | {a['kategori']} | Rp{a['nominal']:,.0f} (z={a['z_score']:.2f}) -> {a['keterangan']}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="FinGuard AI: SQLite Expense Auditor & Anomaly Detector")
     parser.add_argument("--csv", type=Path, help="Path file CSV transaksi untuk diimpor")
-    parser.add_argument("--z", type=float, default=1.5, help="Ambang batas Z-score anomali (default: 1.5)")
+    parser.add_argument("--z", type=float, default=1.2, help="Ambang batas Z-score anomali (default: 1.2)")
+    parser.add_argument("--export-json", type=Path, help="Export hasil audit ke file JSON untuk dashboard web")
     args = parser.parse_args()
 
     conn = sqlite3.connect(DB_PATH)
@@ -118,7 +145,13 @@ def main() -> int:
             conn.close()
             return code
 
-    audit_report(conn, z_threshold=args.z)
+    report = build_report(conn, z_threshold=args.z)
+    print_report(report)
+
+    if args.export_json:
+        args.export_json.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"\n[OK] Data dashboard berhasil diexport ke {args.export_json}")
+
     conn.close()
     return 0
 
