@@ -1,0 +1,33 @@
+tanggal,kategori,keterangan,nominal,tipe
+2026-11-01,Revenue,Penjualan ritel cabang utama,2450000,masuk
+2026-11-01,Operations,Tagihan listrik & air kantor,420000,keluar
+2026-11-02,Inventory,Restock bahan baku mingguan A,1150000,keluar
+2026-11-02,Revenue,Pembayaran invoice klien #INV-201,5800000,masuk
+2026-11-03,Marketing,Kampanye iklan Google & Meta Ads,650000,keluar
+2026-11-04,Logistics,Ongkir ekspedisi pengiriman batch 1,275000,keluar
+2026-11-05,Operations,Langganan cloud & internet fiber,380000,keluar
+2026-11-06,Revenue,Penjualan online marketplace,3120000,masuk
+2026-11-07,Payroll,Gaji harian staff gudang,950000,keluar
+2026-11-08,Inventory,Restock kemasan & stiker produk,480000,keluar
+2026-11-09,Vendor Payment,Pembayaran vendor kemasan #VP-88,1250000,keluar
+2026-11-09,Vendor Payment,Pembayaran vendor kemasan #VP-88 (duplikat),1250000,keluar
+2026-11-10,Revenue,Penjualan akhir pekan cabang utama,4100000,masuk
+2026-11-11,Equipment,Pembelian server mini tanpa PO resmi,6800000,keluar
+2026-11-12,Operations,Servis rutin AC & peralatan kasir,310000,keluar
+2026-11-13,Revenue,Retainer bulanan klien korporat,4500000,masuk
+2026-11-14,Inventory,Restock bahan baku mingguan B,1180000,keluar
+2026-11-15,Marketing,Produksi video promosi singkat,750000,keluar
+2026-11-16,Logistics,Pengiriman ke distributor luar kota,340000,keluar
+2026-11-17,Revenue,Penjualan ritel harian,2290000,masuk
+2026-11-18,Travel,Perjalanan dinas luar kota tanpa rincian,4000000,keluar
+2026-11-19,Operations,Alat tulis kantor & kertas thermal,165000,keluar
+2026-11-20,Payroll,Bonus target mingguan tim sales,1100000,keluar
+2026-11-21,Revenue,Invoice proyek B2B #INV-209,6200000,masuk
+2026-11-22,Inventory,Restock bahan baku mingguan C,1120000,keluar
+2026-11-23,Tax & Legal,Biaya administrasi pajak bulanan,550000,keluar
+2026-11-24,Marketing,Voucher promo pelanggan setia,490000,keluar
+2026-11-25,Revenue,Penjualan online akhir bulan,3650000,masuk
+2026-11-26,Operations,Kebersihan & keamanan kantor,300000,keluar
+2026-11-27,Logistics,Biaya kurir instan tambahan,195000,keluar
+2026-11-28,Miscellaneous,Penarikan tunai operasional tanpa nota,3000000,keluar
+2026-11-29,Revenue,Pelunasan invoice #INV-214,2900000,masuk

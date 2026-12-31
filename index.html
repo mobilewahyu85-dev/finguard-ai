@@ -464,6 +464,36 @@
       <span style="color:var(--muted)" data-i18n="privacyNote">Data processed locally in your browser — no server upload required.</span>
     </section>
 
+    
+    <section class="card reveal" id="forensicPanel" style="margin-bottom:16px;">
+      <div class="card-title">
+        <span>Forensic Audit Intelligence (Health Score · Duplicate · Benford's Law)</span>
+        <span class="badge badge-in" id="healthBadge">Score: --/100</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:0.82rem;">
+        <div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.22);">
+          <div style="color:var(--muted);font-size:0.74rem;">Audit Health Score</div>
+          <div id="auditScoreVal" style="font-size:1.5rem;font-weight:700;color:var(--emerald);margin-top:4px;">-- / 100</div>
+          <div id="auditScoreSub" style="color:var(--muted);font-size:0.73rem;margin-top:2px;">Based on risk signals</div>
+        </div>
+        <div style="padding:12px;border-radius:10px;background:rgba(244,63,94,0.08);border:1px solid rgba(244,63,94,0.22);">
+          <div style="color:var(--muted);font-size:0.74rem;">Duplicate / Split Payments</div>
+          <div id="dupCountVal" style="font-size:1.5rem;font-weight:700;color:#fda4af;margin-top:4px;">0</div>
+          <div id="dupSub" style="color:var(--muted);font-size:0.73rem;margin-top:2px;">Same date, amount &amp; category</div>
+        </div>
+        <div style="padding:12px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.22);">
+          <div style="color:var(--muted);font-size:0.74rem;">Round-Number Red Flags</div>
+          <div id="roundCountVal" style="font-size:1.5rem;font-weight:700;color:var(--amber);margin-top:4px;">0</div>
+          <div style="color:var(--muted);font-size:0.73rem;margin-top:2px;">Exact multiples of 1,000,000</div>
+        </div>
+        <div style="padding:12px;border-radius:10px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.22);">
+          <div style="color:var(--muted);font-size:0.74rem;">Benford's Law First-Digit Check</div>
+          <div id="benfordVal" style="font-size:1.15rem;font-weight:700;color:#93c5fd;margin-top:6px;">Balanced</div>
+          <div id="benfordSub" style="color:var(--muted);font-size:0.73rem;margin-top:4px;">Natural digit distribution</div>
+        </div>
+      </div>
+    </section>
+
     <section class="grid-main reveal" id="analytics">
       <div class="card">
         <div class="card-title">
@@ -663,6 +693,7 @@
 
       renderTable();
       renderCharts();
+      updateForensicPanel();
     }
 
     function renderTable() {
@@ -832,6 +863,46 @@
       a.download = "finguard-audit-report.csv";
       a.click();
     });
+
+    
+    function updateForensicPanel() {
+      if (!currentAudit) return;
+      const expenses = currentAudit.transactions.filter(t => t.tipe === "keluar");
+      // 1. Duplicate detector (same date + nominal + category)
+      const seen = {};
+      let dupCount = 0;
+      expenses.forEach(t => {
+        const key = `${t.tanggal}|${t.nominal}|${t.kategori}`;
+        seen[key] = (seen[key] || 0) + 1;
+        if (seen[key] > 1) dupCount += 1;
+      });
+      // 2. Round-number detector (exact multiple of 1,000,000)
+      const roundCount = expenses.filter(t => t.nominal >= 1000000 && t.nominal % 1000000 === 0).length;
+      // 3. Benford's Law quick check (first digit 1-3 vs 7-9)
+      let lowDigits = 0, highDigits = 0;
+      expenses.forEach(t => {
+        const d = parseInt(String(Math.abs(t.nominal)).replace(/^0+/, "")[0], 10);
+        if (d >= 1 && d <= 3) lowDigits++;
+        if (d >= 7 && d <= 9) highDigits++;
+      });
+      const benfordRisk = expenses.length >= 10 && highDigits > lowDigits;
+      // 4. Audit Health Score (0-100)
+      const penalty = (currentAudit.summary.anomalyCount * 10) + (dupCount * 12) + (roundCount * 4) + (benfordRisk ? 10 : 0);
+      const score = Math.max(0, 100 - penalty);
+      const tier = score >= 80 ? "Healthy / Low Risk" : score >= 55 ? "Moderate Risk" : "High Audit Risk";
+
+      const scoreEl = document.getElementById("auditScoreVal");
+      if (!scoreEl) return;
+      scoreEl.textContent = `${score} / 100`;
+      scoreEl.style.color = score >= 80 ? "var(--emerald)" : score >= 55 ? "var(--amber)" : "#fb7185";
+      document.getElementById("auditScoreSub").textContent = tier;
+      document.getElementById("healthBadge").textContent = `Score: ${score}/100`;
+      document.getElementById("dupCountVal").textContent = dupCount;
+      document.getElementById("roundCountVal").textContent = roundCount;
+      document.getElementById("benfordVal").textContent = benfordRisk ? "Skewed (Review)" : "Natural";
+      document.getElementById("benfordVal").style.color = benfordRisk ? "#fda4af" : "#93c5fd";
+      document.getElementById("benfordSub").textContent = `Digits 1–3: ${lowDigits} | Digits 7–9: ${highDigits}`;
+    }
 
     async function init() {
       const res = await fetch("data.json");

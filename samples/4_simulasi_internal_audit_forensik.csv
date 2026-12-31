@@ -1,0 +1,31 @@
+tanggal,kategori,keterangan,nominal,tipe
+2026-12-01,Operating Revenue,Q4 Settlement Batch A,18500000,masuk
+2026-12-01,Payroll,Gaji departemen keuangan,4200000,keluar
+2026-12-02,IT Infrastructure,Biaya server AWS bulanan,1450000,keluar
+2026-12-03,Office Supplies,Pembelian kertas & tinta printer,380000,keluar
+2026-12-04,Consulting,Jasa audit pajak eksternal,2800000,keluar
+2026-12-05,Split Purchase,Pembelian alat lab tahap 1 (tanpa tender),9500000,keluar
+2026-12-05,Split Purchase,Pembelian alat lab tahap 2 (tanpa tender),9500000,keluar
+2026-12-06,Operating Revenue,Q4 Settlement Batch B,14200000,masuk
+2026-12-07,Travel & Entertainment,Klaim hotel & penerbangan dinas,1750000,keluar
+2026-12-08,IT Infrastructure,Lisensi software keamanan tahunan,2100000,keluar
+2026-12-09,Vendor Payment,Maintenance lift gedung,980000,keluar
+2026-12-10,Marketing,Event seminar nasabah,1950000,keluar
+2026-12-11,Office Supplies,Perlengkapan pantry kantor,420000,keluar
+2026-12-12,Travel & Entertainment,Klaim entertain klien tanpa daftar hadir,8000000,keluar
+2026-12-13,Operating Revenue,Pendapatan bunga & investasi,3600000,masuk
+2026-12-14,Logistics,Jasa kurir dokumen penting,240000,keluar
+2026-12-15,Vendor Payment,Pembayaran kontrak kebersihan,1100000,keluar
+2026-12-16,Compliance,Biaya sertifikasi ISO internal,2400000,keluar
+2026-12-17,IT Infrastructure,Backup storage & SSL renewal,650000,keluar
+2026-12-18,Operating Revenue,Q4 Settlement Batch C,21000000,masuk
+2026-12-19,Petty Cash,Penarikan kas kecil bulat tanpa bukti,7000000,keluar
+2026-12-20,Office Supplies,Pengadaan kursi kerja tambahan,1600000,keluar
+2026-12-21,Marketing,Media placement akhir tahun,1300000,keluar
+2026-12-22,Payroll,Lembur akhir tahun tim operasional,1850000,keluar
+2026-12-23,Logistics,Pengiriman logistik antar cabang,560000,keluar
+2026-12-24,Vendor Payment,Double invoice vendor IT #991,3900000,keluar
+2026-12-24,Vendor Payment,Double invoice vendor IT #991,3900000,keluar
+2026-12-25,Compliance,Denda keterlambatan dokumen,1200000,keluar
+2026-12-26,Operating Revenue,Pelunasan kontrak tahunan,16800000,masuk
+2026-12-27,Travel & Entertainment,Tiket pulang pergi rapat cabang,1420000,keluar
